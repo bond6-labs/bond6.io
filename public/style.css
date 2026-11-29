@@ -156,7 +156,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
   mask-image: linear-gradient(130deg, transparent 38%, #000 90%);
 }
 .feed-column .topic { color: var(--column-accent); }
-.feed-column .story:nth-child(even) { background: var(--column-tint); }
+.feed-column .stories > .story { padding-block: 20px 22px; border-bottom-color: color-mix(in srgb,var(--column-accent) 22%,var(--ground)); }
+.feed-column .stories > .story:nth-child(even) { background: color-mix(in srgb,var(--column-tint) 80%,var(--ground)); }
+.feed-column .stories > .story.story-lead { padding-block: 22px 24px; background: color-mix(in srgb,var(--column-tint) 22%,var(--ground)); }
 .column-masthead h2 { margin: 0; text-wrap: balance; }
 .feed-column:first-child .column-masthead h2 {
   font: italic 700 clamp(43px, 5.6vw, 72px)/.98 "Cormorant Garamond", Georgia, serif;
