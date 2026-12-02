@@ -198,6 +198,10 @@ const humanCare = /\b(?:mutual aid|care(?:giving)?|support(?:ing)?|solidarity|ne
 const humanEmbodied = /\b(?:climb(?:ing)?|mountain(?:eer(?:ing)?)?|trail running|marathon|ultra(?:run)?|surf(?:ing)?|skate(?:boarding)?|dance|injury|recovery|farm(?:ing)?|garden(?:ing)?)\b|登山|攀岩|越野|马拉松|冲浪|滑板|舞蹈|受伤|康复|农场|园艺/i;
 const culturalContext = /\b(?:review|interview|profile|conversation|criticism|critique|exhibition|performance|retrospective|reading|listening)\b|乐评|书评|影评|访谈|专访|人物|对谈|评论|批评|展览|演出|回顾|阅读|聆听/i;
 const humanReflection = /\b(?:philosoph(?:y|er|ical)|ethics?|moral(?:ity)?|kindness|critical thinking|argument(?:s|ation)?|consciousness)\b|哲学|伦理|道德|善意|批判性思维|论证|意识/i;
+// A specific cultural subject in the headline is stronger than a passing AI
+// mention elsewhere in an essay; sources still need to be vetted for essays.
+const culturalEssayHeadline = /\b(?:classicists?|poets?|poetry|novelists?|novels?|writers?|literature|literary|painters?|musicians?|composers?)\b|古典学者|诗人|诗歌|小说家|小说|作家|文学|画家|音乐家|作曲家/i;
+const headlineImpact = /\b(?:los(?:e|es|ing|t)|replac(?:e|es|ed|ing|ement)|automati(?:on|ng)|jobs?|layoffs?|copyright|surveillance|privacy)\b|失业|裁员|失去工作|取代|替代|自动化|就业|版权|监控|隐私/i;
 const aiSystem = /\b(?:ai|artificial intelligence|llms?|large language model|chatgpt|openai|anthropic|generative ai|machine learning|deepfake|model training|data cent(?:er|re)|ai agent|algorithmic (?:feed|ranking|recommendation)|recommender system|automated decision(?:-making)?|facial recognition|biometric (?:system|surveillance))\b|人工智能|大模型|生成式|机器学习|深度伪造|训练模型|数据中心|智能体|算法推荐|自动化决策|人脸识别|生物识别/i;
 const productLaunchHeadline = /(?:发布|推出|上市).{0,35}(?:手机|电脑|平板|折叠屏|智能手表)|(?:手机|电脑|平板|折叠屏|智能手表).{0,25}(?:发布|推出|上市)/i;
 const deviceReviewHeadline = /(?:手机|电脑|平板|折叠屏|耳机|智能手表|OPPO\s*Reno\d+|(?:华为|Huawei)\s*Mate\s*[a-z0-9]+).{0,35}(?:体验|评测|测评|开箱)|(?:体验|评测|测评|开箱).{0,35}(?:手机|电脑|平板|折叠屏|耳机|智能手表)/i;
@@ -206,6 +210,7 @@ const aiImpact = /\b(?:replace(?:s|d|ment|ing)?|automate(?:s|d|ion|ing)?|job(?:s
 // “Deploy” is common metaphorical prose. It only signals AI movement when
 // the deployed object is itself an AI system, model, agent, tool, or algorithm.
 const aiMovement = /\b(?:release(?:d|s)?|launch(?:ed|es)?|deploy(?:ed|ment|s)?\s+(?:(?:an?|the)\s+)?(?:ai|artificial intelligence|model|system|agent|tool|algorithm)|train(?:ed|ing)?\s+(?:(?:an?|the)\s+)?(?:ai|model|system)|benchmark|capabilit(?:y|ies)|reasoning|agent(?:ic)?|infrastructure|compute|research(?:ers|ed)?|model(?:s)? (?:can|now|will))\b|发布|推出|部署|训练|基准测试|能力|推理|智能体|基础设施|算力|研究/i;
+const aiModelDevelopment = /\b(?:build(?:s|ing)?|develop(?:s|ed|ing)?|train(?:s|ed|ing)?|releas(?:e|es|ed|ing)|launch(?:es|ed|ing)?)\b.{0,100}\b(?:open\s+)?(?:ai|artificial intelligence|language|foundation)\s+models?\b|\b(?:ai|artificial intelligence|language|foundation)\s+models?\b.{0,100}\b(?:build|develop|train|release|launch)\b|(?:研发|开发|训练|发布|推出).{0,35}(?:AI|人工智能|大语言|基础|开源)(?:大)?模型|(?:AI|人工智能|大语言|基础|开源)(?:大)?模型.{0,35}(?:研发|开发|训练|发布|推出)/i;
 const aiElite = /\b(?:ceo|founder|executive|researcher|scientist|lab|engineer|investor|critic)\b.{0,70}\b(?:said|says|argued|warned|called|announced)\b|首席执行官|创始人|高管|研究员|科学家|实验室|工程师|投资人|评论者.{0,50}(?:表示|认为|警告|宣布)/i;
 // A narrow route for consequential AI-assisted science. This is not a
 // general science permit: an AI-system signal is still required and the item
@@ -221,7 +226,7 @@ export function selectionGate(title, excerpt = '', source = {}) {
   if (vehiclePromotionHeadline.test(title ?? '')) return { human:false, ai:false, exclusion_reason:'Vehicle promotion or motor-show coverage' };
   if (utilityLifestyle.test(text)) return { human:false, ai:false, exclusion_reason:'Utility lifestyle or product content, not an individual account' };
   const creative = humanCreative.test(text), making = humanMaking.test(text), voice = humanVoice.test(text);
-  const care = humanCare.test(text), embodied = humanEmbodied.test(text), culture = culturalContext.test(text);
+  const care = humanCare.test(text.replace(/\bmodel\s+famil(?:y|ies)\b|\bfamil(?:y|ies)\s+of\s+(?:ai\s+)?models?\b|模型系列|模型家族/gi,' ')), embodied = humanEmbodied.test(text), culture = culturalContext.test(text);
   const reflective = humanReflection.test(text);
   const system = aiSystem.test(text), impact = aiImpact.test(text), movement = aiMovement.test(text), elite = aiElite.test(text), scientific = aiScientificAdvance.test(text), reported = reportedSpecificity.test(text);
   if (commercial.test(text)) return { human:false, ai:false, exclusion_reason:'Commercial, funding, or property coverage is outside Bond6’s editorial flow' };
@@ -234,8 +239,9 @@ export function selectionGate(title, excerpt = '', source = {}) {
   // A vetted Human Pulse essay source may carry reflective humanities writing
   // (philosophy, ethics, criticism) without mentioning an artist or artwork.
   const humanReflectiveEssay = source.lane==='human' && source.essays===true && reflective && culture;
-  const human_core = (creative && making) || voice || care || (embodied && (voice || culture || reported)) || declaredPoetry || declaredCulturalAudio || humanReflectiveEssay;
-  const ai_core = system && (impact || movement || elite || scientific);
+  const culturalHeadline=source.essays===true&&culturalEssayHeadline.test(title??'');
+  const human_core = (creative && making) || voice || care || (embodied && (voice || culture || reported)) || declaredPoetry || declaredCulturalAudio || humanReflectiveEssay || culturalHeadline;
+  const ai_core = system && (impact || movement || elite || scientific || aiModelDevelopment.test(title??''));
   return {
     // The live flow may include a well-attributed cultural review/profile or
     // a reported AI development. Core items require stronger lived or human-
@@ -267,11 +273,12 @@ export function classify(title, excerpt, source = {}) {
   // a boundary, not a shortcut: the item must still pass that lane's own
   // signals. It prevents cultural podcasts, for example, from leaking into
   // AI Wave merely because an episode discusses an algorithm.
+  const humanLedEssay=source.essays===true&&culturalEssayHeadline.test(title??'')&&!aiSystem.test(title??'')&&!headlineImpact.test(title??'')&&gate.human;
   const lane = source.lane === 'human'
     ? (gate.human ? 'human' : null)
     : source.lane === 'ai'
       ? (gate.ai ? 'ai' : null)
-      : gate.ai ? 'ai' : gate.human ? 'human' : null;
+      : humanLedEssay ? 'human' : gate.ai ? 'ai' : gate.human ? 'human' : null;
   subject=editorialSubject(title,excerpt,sourceSubjects[source.id]);
   return { lane, subject };
 }

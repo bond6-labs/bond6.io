@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {fromRss,fromBluesky,storeItems,suppressItems,resolveShortLink,prune,poll,pollIntervalMs,retryIntervalMs,readBody,publisherPreview,fetchPublisherPreview} from '../src/ingest.js';
 import {classify,selectionGate,canonical,contentHash,usableText,publicExcerpt,restrictedStory} from '../src/content.js';
 import {validateNote,approved} from '../src/ai.js';
@@ -177,6 +178,30 @@ test('a stricter re-fetch retires a formerly accepted card from its live lane',a
   await storeItems(db,{...source,id:'techdirt',name:'Techdirt'},[old],now);
   await suppressItems(db,{id:'techdirt'},[old.url],now+1);
   assert.equal((await db.prepare('SELECT lane FROM stories WHERE url=?').bind(old.url).first()).lane,null);
+});
+test('cultural headlines and AI model development stay in their intended lanes',()=>{
+  const literature={id:'literary-hub',essays:true};
+  assert.equal(classify('2026 was the Year of the Classicist','The year sounds like the future, with marketed AI apocalypses and mass surveillance. Americans became obsessed with classicists and translations of The Odyssey.',literature).lane,'human');
+  assert.equal(classify('The poet confronting AI and surveillance','An author explores AI and its impact on writing and creative work.',literature).lane,'ai');
+  assert.equal(classify('Writers are losing jobs','A report describes AI replacing writers at work.',literature).lane,'ai');
+  assert.equal(classify('Nvidia teams up with AI labs and cybersecurity firms to build its next generation of open AI models','Nvidia announced the Nemotron model family, designed for code and knowledge agents.',{id:'the-decoder'}).lane,'ai');
+  assert.equal(classify('A model family expands','A new software model family is announced.',{}).lane,null);
+  assert.equal(classify('AI研究团队开发新一代人工智能模型','研究人员介绍模型的能力和训练。',{}).lane,'ai');
+  assert.equal(classify('古典文学作家与读者','作者评论人类文学，也提及人工智能和监控。',{essays:true}).lane,'human');
+  assert.equal(classify('一家人互助照顾患病的母亲','家人分享社区照料和互助经历。',{}).lane,'human');
+});
+test('repair migration changes only the verified stories and preserves discovery dates',async()=>{
+  const db=database(),urls=['https://lithub.com/2026-was-the-year-of-the-classicist/','https://the-decoder.com/nvidia-teams-up-with-ai-labs-and-cybersecurity-firms-to-build-its-next-generation-of-open-ai-models/'];
+  try{
+    await storeItems(db,{...source,id:'literary-hub'},[story(901,{url:urls[0],lane:'ai'})],now);
+    await storeItems(db,{...source,id:'the-decoder'},[story(902,{url:urls[1],lane:'human'})],now);
+    await storeItems(db,source,[story(903,{lane:'human'})],now);
+    db.sql.exec(readFileSync(new URL('../migrations/0023_correct_lane_examples.sql',import.meta.url),'utf8'));
+    assert.equal(db.sql.prepare('SELECT lane FROM stories WHERE url=?').get(urls[0]).lane,'human');
+    assert.equal(db.sql.prepare('SELECT lane FROM stories WHERE url=?').get(urls[1]).lane,'ai');
+    assert.equal(db.sql.prepare('SELECT lane FROM stories WHERE url=?').get(story(903).url).lane,'human');
+    assert.ok(db.sql.prepare('SELECT discovered_at FROM stories').all().every(row=>row.discovered_at===now));
+  }finally{db.sql.close();}
 });
 test('social share date is never an article date; distinctive commentary keeps its own author and permalink',()=>{
   const post={author:{handle:'writer.test',did:'did:plc:abc',displayName:'A Writer'},uri:'at://did:plc:abc/app.bsky.feed.post/xyz',record:{text:'Worth a read',createdAt:'2026-11-13T10:00Z'},embed:{external:{uri:'https://example.org/2020/article',title:'AI and the artist',description:'An account of creative work'}}};

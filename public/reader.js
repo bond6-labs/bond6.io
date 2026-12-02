@@ -142,9 +142,9 @@
   }
   document.querySelector('#clear-saved')?.addEventListener('click',()=>{undo=[...saved];saved=[];if(!persist()){saved=undo;return;}renderSaved();showUndo(say('Saved stories cleared.','已清空收藏。'));});renderSaved();
   try {
-    const now=Date.now(),session=JSON.parse(sessionStorage.getItem('bond6-visit')??'null');
-    const visit=session&&now-session.started<30*60_000?session:{started:now,previous:Number(localStorage.getItem('bond6-last-visit'))||0};
-    if(visit!==session){sessionStorage.setItem('bond6-visit',JSON.stringify(visit));localStorage.setItem('bond6-last-visit',String(now));metric('visit');if(visit.previous)metric('return');}
+    const now=Date.now(),language=zh?'zh':'en',sessionKey='bond6-visit:'+language,lastKey='bond6-last-visit:'+language,session=JSON.parse(sessionStorage.getItem(sessionKey)??'null');
+    const visit=session&&now-session.started<30*60_000?session:{started:now,previous:Number(localStorage.getItem(lastKey))||0};
+    if(visit!==session){sessionStorage.setItem(sessionKey,JSON.stringify(visit));localStorage.setItem(lastKey,String(now));metric('visit');if(visit.previous)metric('return');}
     for(const column of document.querySelectorAll('.feed-column')){
       let fresh=0;column.querySelectorAll('.story').forEach(s=>{if(visit.previous&&Number(s.dataset.discovered)>visit.previous){s.querySelector('.new-mark').hidden=false;fresh++;}});
       const label=column.querySelector('.new-count');if(label&&fresh){label.hidden=false;label.textContent=say(fresh+' new since your last visit','比上次访问新增 '+fresh+' 条');}
@@ -189,7 +189,7 @@
     // A changed top-ten selection may contain old articles that were already
     // outside this page's initial window. Only discoveries after page load
     // qualify as new, regardless of source caps or reclassification.
-    const openedAt=Date.now();
+    const openedAt=Number(document.querySelector('.feed-columns')?.dataset.feedObserved)||Date.now();
     const buttonFor=lane=>document.querySelector(`[data-refresh-lane="${lane}"]`);
     const showPending=(lane,cards)=>{
       const button=buttonFor(lane);if(!button)return;

@@ -42,6 +42,15 @@ AND
 
 An ordinary political story, consumer offer, game promotion, or general technology item does not become AI Wave merely because it is published by a technology outlet.
 
+When a vetted cultural-essay source clearly identifies a cultural subject in
+the headline, an incidental AI reference in the excerpt does not automatically
+move the story to AI Wave. AI in the headline, or an explicitly stated impact
+such as job loss or copyright, remains eligible for AI classification. This is
+a heuristic rather than proof of an article's subject and needs periodic review.
+Conversely, a headline describing the development of AI models can qualify as
+an AI development; references to a "model family" are not evidence of human
+family or care. Explicit source lane constraints and scope exclusions still apply.
+
 ## Exclusions
 
 Bond6 deliberately excludes content centred on:
