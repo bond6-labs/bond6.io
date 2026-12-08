@@ -147,6 +147,27 @@ test('a high-confidence probation source is promoted automatically at a slow saf
   assert.match(promoted.state_reason,/Automatically promoted/);
 });
 
+test('December trial feeds remain candidates for editorial review even with strong raw metrics',async()=>{
+  const db=database();await ensureSourceCatalogue(db,now-15*86_400_000);
+  const source=sourceFromCatalogue(await db.prepare('SELECT * FROM source_catalogue WHERE id=?').bind('china-ai-record').first());
+  for(let day=0;day<14;day++)await observeSource(db,source,{success:true,raw_items:4,usable_items:3,accepted_items:2,duplicate_items:0,last_new_item_at:now-day*86_400_000},now-day*86_400_000);
+  await db.prepare("UPDATE source_catalogue SET state='probation' WHERE id='china-ai-record'").run();
+  await evaluateSourceVitality(db,now);
+  assert.equal((await db.prepare('SELECT state FROM source_catalogue WHERE id=?').bind('china-ai-record').first()).state,'probation');
+  db.sql.close();
+});
+
+test('December low-yield review slows existing active sources without deleting or reviving paused sources',async()=>{
+  const db=database();await ensureSourceCatalogue(db,now);
+  await db.prepare("UPDATE source_catalogue SET state='active' WHERE id='platformer'").run();
+  await db.prepare("UPDATE source_catalogue SET state='paused' WHERE id='qbitai'").run();
+  db.sql.exec(readFileSync(new URL('../migrations/0024_source_watch_december.sql',import.meta.url),'utf8'));
+  const platformer=await db.prepare('SELECT state,expected_minutes FROM source_catalogue WHERE id=?').bind('platformer').first();
+  assert.equal(platformer.state,'watch');assert.equal(platformer.expected_minutes,1440);
+  assert.equal((await db.prepare('SELECT state FROM source_catalogue WHERE id=?').bind('qbitai').first()).state,'paused');
+  db.sql.close();
+});
+
 test('catalogue cadence leaves room below the scheduled collection capacity',()=>{
   // 286 normal five-minute ticks × two collections = 572. Keep a practical
   // reserve for retries and temporary source failures rather than planning to

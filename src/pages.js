@@ -177,7 +177,7 @@ export async function home(env,v,{trending=false}={}) {
   const archive=v.url.searchParams.get('view')==='all'||page>1||!!search||trending||!!continuationLane||!!requestedSignal;
   const cursor=archive?requestedCursor:null;
   const rhythmLive=env.RHYTHM_LIVE_RANKING==='true';
-  const where=`s.lane IS NOT NULL AND s.original_lang=? ${sourceLanguageGuard('s')} ${continuationLane?'AND s.lane=?':''} ${cursor?'AND (s.discovered_at<? OR (s.discovered_at=? AND s.url<?))':''} AND NOT (s.content_type='post' AND EXISTS(SELECT 1 FROM stories article WHERE article.url=s.canonical_url AND article.url<>s.url)) AND NOT EXISTS(SELECT 1 FROM source_catalogue catalogue WHERE catalogue.id=s.source_id AND catalogue.state IN ('paused','retired')) ${subject?'AND s.subject=?':''} ${search?"AND instr(lower(s.title || ' ' || s.source || ' ' || coalesce(s.author,'')),lower(?))>0":''}`;
+  const where=`s.lane IS NOT NULL AND NOT (s.lane='human' AND coalesce(s.subject,'')='digital') AND s.original_lang=? ${sourceLanguageGuard('s')} ${continuationLane?'AND s.lane=?':''} ${cursor?'AND (s.discovered_at<? OR (s.discovered_at=? AND s.url<?))':''} AND NOT (s.content_type='post' AND EXISTS(SELECT 1 FROM stories article WHERE article.url=s.canonical_url AND article.url<>s.url)) AND NOT EXISTS(SELECT 1 FROM source_catalogue catalogue WHERE catalogue.id=s.source_id AND catalogue.state IN ('paused','retired')) ${subject?'AND s.subject=?':''} ${search?"AND instr(lower(s.title || ' ' || s.source || ' ' || coalesce(s.author,'')),lower(?))>0":''}`;
   const args=[originalLanguage,originalLanguage,...(continuationLane?[continuationLane]:[]),...(cursor?[cursor.discoveredAt,cursor.discoveredAt,cursor.url]:[]),...(subject?[subject]:[]),...(search?[search]:[])];
   // Joining signals only behind the gate lets a deploy calculate and audit
   // Rhythm without changing the chronological public feed.
@@ -204,7 +204,7 @@ export async function home(env,v,{trending=false}={}) {
   if (!archive) {
     const columns=await db.batch([
       db.prepare(liveCandidates).bind(...args),
-      db.prepare(`SELECT count(CASE WHEN lane='human' THEN 1 END) AS human,count(CASE WHEN lane='ai' THEN 1 END) AS ai FROM stories s WHERE s.original_lang=? AND s.discovered_at>=? ${sourceLanguageGuard('s')}`).bind(originalLanguage,now-7*DAY,originalLanguage),
+      db.prepare(`SELECT count(CASE WHEN lane='human' AND coalesce(subject,'')<>'digital' THEN 1 END) AS human,count(CASE WHEN lane='ai' THEN 1 END) AS ai FROM stories s WHERE s.original_lang=? AND s.discovered_at>=? ${sourceLanguageGuard('s')}`).bind(originalLanguage,now-7*DAY,originalLanguage),
       db.prepare('SELECT max(ok_at) AS checked FROM source_state'),
       db.prepare(`SELECT * FROM stories s WHERE s.lane IS NOT NULL AND s.original_lang=? AND s.discovered_at>=? ${sourceLanguageGuard('s')} ORDER BY s.discovered_at DESC,s.url DESC LIMIT 60`).bind(originalLanguage,now-7*DAY,originalLanguage)
     ]);
@@ -235,7 +235,7 @@ export async function home(env,v,{trending=false}={}) {
   }
   const {results:mentions}=stories.length?await db.prepare(`SELECT url,link,source FROM mentions WHERE url IN(${stories.map(()=>'?').join(',')}) ORDER BY published_at DESC`).bind(...stories.map(s=>s.url)).all():{results:[]};
   const render=(s,{lead=false}={})=>card(s,v,{lead,rhythm:rhythmLive&&Number(s.rhythm_live_score)>0,mentions:mentions.filter(m=>m.url===s.url),focusKeys:storyFocusKeys(s)});
-  const picks=(edition?.stories??[]).filter(s=>s.original_lang===originalLanguage&&(!subject||s.subject===subject));
+  const picks=(edition?.stories??[]).filter(s=>s.original_lang===originalLanguage&&!(s.lane==='human'&&s.subject==='digital')&&(!subject||s.subject===subject));
   const caption=edition?`<a class="edition-date" href="${v.local('/edit/'+edition.id)}">${date(Date.parse(edition.date+'T12:00:00Z'),v)} <span aria-hidden="true">↗</span></a>`:'';
   const showDaily=Boolean(edition) || dailyLive;
   const dailyHeading=edition?.date===dayKey(now)?v.say('Today’s picks','今日精选'):v.say('Daily picks','每日精选');

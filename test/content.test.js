@@ -6,6 +6,19 @@ import {classify,selectionGate,canonical,contentHash,usableText,publicExcerpt,re
 import {validateNote,approved} from '../src/ai.js';
 import {database} from './db.js';
 import {story,source,now,note,review} from './fixtures.js';
+test('Human Pulse excludes Digital Life in both languages',()=>{
+  for(const [title,excerpt,src] of [
+    ['A family uses a new online platform','Family members share their daily routine online.',{}],
+    ['数字生活里的家庭','家人分享使用网络平台的生活体验。',{}],
+    ['An artist paints her family','A painter describes her studio and the making of a portrait.',{}],
+    ['艺术家与家人的肖像','画家分享创作家庭肖像的经历。',{}]
+  ]){const result=classify(title,excerpt,src);assert.ok(result.lane!=='human'||result.subject!=='digital',title);}
+  assert.equal(classify('A family uses a new online platform','Family members share their daily routine online.',{}).lane,null);
+  assert.equal(classify('数字生活里的家庭','家人分享使用网络平台的生活体验。',{}).lane,null);
+  assert.equal(classify('An artist paints her family','A painter describes her studio and the making of a portrait.',{}).lane,'human');
+  assert.equal(classify('AI models are changing jobs','AI systems may replace office workers.',{}).lane,'ai');
+  assert.equal(classify('Artists build open AI models','The artists build AI models in a studio.',{id:'roger-ebert',lane:'human'}).lane,null);
+});
 test('device launches do not become Human Pulse through generic support language',()=>{
   const title='华为发布了大折叠手机和小折叠电脑，但 1 亿鸿蒙设备才是最大的亮点';
   assert.equal(classify(title,'华为推出折叠手机，系统支持多种设备。',{id:'ifanr'}).lane,null);

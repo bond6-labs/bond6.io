@@ -10,7 +10,7 @@ const sourceSubjects = {
   'literary-hub': 'writing', kleon: 'writing', appleton: 'writing', dash: 'writing', marginalian: 'writing', 'electric-literature': 'writing', 'paris-review': 'writing', longreads: 'writing',
   'public-domain-review': 'writing', 'jstor-daily': 'writing', aeon: 'writing', kaix: 'writing', maohang: 'writing', hehew: 'writing',
   granta: 'writing', rumpus: 'writing', guernica: 'writing', nautilus: 'writing', '3quarks': 'writing', baffler: 'writing', 'orion-magazine': 'writing', 'emergence-magazine': 'writing',
-  colossal: 'art', hyperallergic: 'art', 'creative-boom': 'art', 'harvard-arts': 'art', pudding: 'art', 'atlas-obscura': 'art', 'print-magazine': 'art', designboom: 'art', 'art-newspaper': 'art', 'thepaper-art': 'art',
+  colossal: 'art', hyperallergic: 'art', 'creative-boom': 'art', 'harvard-arts': 'art', pudding: 'art', 'atlas-obscura': 'art', 'print-magazine': 'art', designboom: 'art', 'art-newspaper': 'art', 'thepaper-art': 'art', '99-invisible': 'art', 'roger-ebert': 'art',
   stereogum: 'music', 'npr-music': 'music',
   conge: 'practice', climbing: 'practice', 'creative-independent': 'practice', storyfm: 'practice', 'guardian-culture': 'writing', 'thepaper-culture': 'writing',
   'poetry-daily': 'writing', 'adroit-journal': 'writing', 'poetry-northwest': 'writing', 'duzhe-podcast': 'writing', 'here-is-poetry': 'writing', 'random-waves': 'writing', 'kanlixiang-roundtable': 'writing', 'yixi-extratalk': 'practice', 'jiemian-culture-podcast': 'writing',
@@ -280,7 +280,9 @@ export function classify(title, excerpt, source = {}) {
       ? (gate.ai ? 'ai' : null)
       : humanLedEssay ? 'human' : gate.ai ? 'ai' : gate.human ? 'human' : null;
   subject=editorialSubject(title,excerpt,sourceSubjects[source.id]);
-  return { lane, subject };
+  // Digital Life is reserved for AI Wave; do not send technology stories to
+  // Human Pulse merely because a secondary term sounds personal or cultural.
+  return { lane:lane==='human'&&(subject==='digital'||aiModelDevelopment.test(title??''))?null:lane, subject };
 }
 export async function contentHash(story) {
   const value = JSON.stringify([story.url, story.title, story.author, story.excerpt, story.parent_context, story.original_published_at, story.original_lang, story.lane,

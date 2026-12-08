@@ -396,8 +396,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 .subscription-coming p { max-width: 60ch; margin: 7px 0 0; color: var(--muted); }
 .email-float { position: relative; z-index: 4; margin: 0; font: 13px/1.5 Inter,system-ui,sans-serif; }
 .email-float details { position: relative; display: grid; justify-items: end; }
-.email-float summary { display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; list-style: none; }
+.email-float summary { position: relative; display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; list-style: none; }
 .email-float summary svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.email-fire { position: absolute; top: 2px; right: 1px; font: 12px/1 sans-serif; pointer-events: none; }
 .email-float summary .envelope-flap { transform-box: fill-box; transform-origin: center top; transition: transform 240ms ease; }
 .email-float summary:hover,.email-float summary:focus-visible { color: var(--gold); }
 @media (hover: hover) { .email-float summary:hover .envelope-flap { transform: rotateX(145deg); } }

@@ -35,12 +35,15 @@ export const coverageLaneFor=source=>source.coverage_lane
 // timely, editorially usable work; the small Human Pulse set prevents the
 // homepage from becoming an AI-only current-affairs feed.
 const rapidSourceIds=new Set(['platformer','404','techdirt','techcrunch-ai','verge-ai','the-decoder','hyperallergic','literary-hub','creative-boom','guardian-culture','designboom']);
-const tierFor=source=>source.state==='candidate'||source.tier==='candidate'?'candidate':rapidSourceIds.has(source.id)?'rapid':(source.tier==='flow'||Number(source.poll_minutes??240)<=90?'standard':'slow');
+// These December candidates need a human review of scope, format or reuse
+// before promotion; polling success alone is not sufficient.
+const manualReviewSourceIds=new Set(['this-american-life','works-in-progress','transformer-news','the-sequence','langchain-blog','practical-ai','ai-daily-brief','intrinsic-perspective','zyxn','china-ai-record']);
+const tierFor=source=>source.state==='candidate'||source.tier==='candidate'?'candidate':source.tier==='slow'?'slow':rapidSourceIds.has(source.id)?'rapid':(source.tier==='flow'||Number(source.poll_minutes??240)<=90?'standard':'slow');
 // Keep a meaningful reserve below the 5-minute scheduler's collection limit.
 // Rapid sources stay timely at an hourly check; a crowded catalogue otherwise
 // starves lower-frequency cultural feeds and produces apparent stalled lanes.
 const expectedMinutesForTier=tier=>tier==='rapid'?60:tier==='standard'?360:tier==='candidate'?1440:720;
-const expectedMinutes=source=>expectedMinutesForTier(tierFor(source));
+const expectedMinutes=source=>source.state==='watch'&&Number(source.poll_minutes)>=1440?1440:expectedMinutesForTier(tierFor(source));
 export const projectedDailyCollections = (catalogue = sources) => catalogue
   .filter(source=>source.kind!=='reference')
   .reduce((total,source)=>total+1440/expectedMinutes(source),0);
@@ -194,7 +197,7 @@ export async function evaluateSourceVitality(db, now=Date.now()) {
       .bind(score.recommendation==='pause'?'paused':'retired',now,score.rationale,row.id));
     else if(score.recommendation==='watch-stale')statements.push(db.prepare(`UPDATE source_catalogue SET state='watch',tier='slow',expected_minutes=1440,last_state_change=?,state_reason=? WHERE id=? AND state='active'`)
       .bind(now,score.rationale,row.id));
-    else if(score.recommendation==='promote-review'){
+    else if(score.recommendation==='promote-review'&&!manualReviewSourceIds.has(row.id)){
       const source=sourceFromCatalogue(row);
       const tier=['rapid','standard','slow'].includes(source.promotion_tier)?source.promotion_tier:'slow';
       const rationale='Automatically promoted after at least 14 days, 20 usable items, and a standing of 65 or higher.';

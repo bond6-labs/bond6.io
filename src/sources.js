@@ -1,4 +1,22 @@
 export const sources = [
+  // December review: only feeds verified readable and producing fitting items
+  // enter the live flow. Others remain candidates or reference-only pending
+  // rights, size, format, and editorial-yield checks.
+  {id:'99-invisible',name:'99% Invisible',kind:'rss',url:'https://feeds.simplecast.com/BqbsxVfO',site:'https://99percentinvisible.org/',topic:'Design, architecture & human stories',language:'en',lane:'human',format:'podcast',short_excerpt:true,essays:true,poll_minutes:720},
+  {id:'roger-ebert',name:'RogerEbert.com',kind:'rss',url:'https://www.rogerebert.com/feed',site:'https://www.rogerebert.com/',topic:'Film, criticism & filmmakers',language:'en',lane:'human',essays:true,poll_minutes:720},
+  {id:'this-american-life',name:'This American Life',kind:'rss',url:'https://www.thisamericanlife.org/podcast/rss.xml',site:'https://www.thisamericanlife.org/',topic:'First-person stories & culture',language:'en',lane:'human',format:'podcast',short_excerpt:true,essays:true,state:'candidate',tier:'candidate'},
+  {id:'works-in-progress',name:'Works in Progress',kind:'rss',url:'https://www.worksinprogress.news/feed',site:'https://worksinprogress.co/',topic:'Ideas, history & culture',language:'en',lane:'human',essays:true,state:'candidate',tier:'candidate'},
+  {id:'transformer-news',name:'Transformer',kind:'rss',url:'https://transformernews.substack.com/feed',site:'https://transformernews.substack.com/',topic:'AI reporting & society',language:'en',lane:'ai',essays:true,state:'candidate',tier:'candidate'},
+  {id:'the-sequence',name:'The Sequence',kind:'rss',url:'https://thesequence.substack.com/feed',site:'https://thesequence.substack.com/',topic:'AI research & models',language:'en',lane:'ai',essays:true,state:'candidate',tier:'candidate'},
+  {id:'langchain-blog',name:'LangChain Blog',kind:'rss',url:'https://blog.langchain.com/rss.xml',site:'https://www.langchain.com/blog',topic:'AI agents & engineering',language:'en',lane:'ai',state:'candidate',tier:'candidate'},
+  {id:'practical-ai',name:'Practical AI',kind:'rss',url:'https://changelog.com/practicalai/feed',site:'https://changelog.com/practicalai',topic:'AI practice & work',language:'en',lane:'ai',format:'podcast',short_excerpt:true,state:'candidate',tier:'candidate'},
+  {id:'ai-daily-brief',name:'The AI Daily Brief',kind:'rss',url:'https://anchor.fm/s/f7cac464/podcast/rss',site:'https://aidailybrief.ai/',topic:'AI reporting & analysis',language:'en',lane:'ai',format:'podcast',short_excerpt:true,state:'candidate',tier:'candidate'},
+  {id:'intrinsic-perspective',name:'The Intrinsic Perspective',kind:'rss',url:'https://www.theintrinsicperspective.com/feed',site:'https://www.theintrinsicperspective.com/',topic:'AI, consciousness & philosophy',language:'en',lane:'ai',essays:true,state:'candidate',tier:'candidate'},
+  {id:'zyxn',name:'卜世',kind:'rss',url:'https://zyxn.fun/index.xml',site:'https://zyxn.fun/',topic:'Reading, humanities & essays',language:'zh',lane:'human',essays:true,state:'candidate',tier:'candidate'},
+  {id:'china-ai-record',name:'China AI Record',kind:'rss',url:'https://chinaairecord.com/zh/feeds/all.rss',site:'https://chinaairecord.com/zh/',topic:'Chinese AI releases & records',language:'zh',lane:'ai',state:'candidate',tier:'candidate'},
+  {id:'psyche-reference',name:'Psyche',kind:'reference',url:'https://psyche.co/feed/',site:'https://psyche.co/',topic:'Psychology, philosophy & human experience',language:'en',lane:'human',state:'candidate',state_reason:'Official terms limit RSS to personal noncommercial use; request clarification before public reuse.'},
+  {id:'zvi-reference',name:'Don’t Worry About the Vase',kind:'reference',url:'https://thezvi.substack.com/feed',site:'https://thezvi.substack.com/',topic:'AI progress & society',language:'en',lane:'ai',state:'candidate',state_reason:'Feed exceeded the bounded 1 MB parser limit; verify a smaller official endpoint before polling.'},
+  {id:'dwarkesh-reference',name:'Dwarkesh Podcast',kind:'reference',url:'https://www.dwarkesh.com/feed',site:'https://www.dwarkesh.com/',topic:'AI researchers & interviews',language:'en',lane:'ai',state:'candidate',state_reason:'Feed exceeded the bounded 1 MB parser limit; verify a smaller official endpoint before polling.'},
   // November batch: four verified additions, six budgeted trials (14 checks/day).
   {id:'offing',name:'The Offing',kind:'rss',url:'https://www.theoffingmag.com/feed/',site:'https://www.theoffingmag.com/',topic:'Literature & writers',language:'en',lane:'human',essays:true,poll_minutes:720},
   {id:'my-modern-met',name:'My Modern Met',kind:'rss',url:'https://www.mymodernmet.com/feed',site:'https://www.mymodernmet.com/',topic:'Art & creative practice',language:'en',lane:'human',essays:true,poll_minutes:720},
@@ -113,12 +131,12 @@ export const sources = [
   { id: 'zitron-newsletter', name: 'Ed Zitron', kind: 'rss', url: 'https://www.wheresyoured.at/rss/', site: 'https://www.wheresyoured.at/', topic: 'First-person accounts', allPosts: true },
   { id: 'rest-of-world', name: 'Rest of World', kind: 'rss', url: 'https://restofworld.org/feed/latest/', site: 'https://restofworld.org/', topic: 'Life online' },
   { id: 'creative-commons', name: 'Creative Commons', kind: 'rss', url: 'https://creativecommons.org/feed/', site: 'https://creativecommons.org/', topic: 'Writing & publishing' },
-  { id: 'platformer', name: 'Platformer', kind: 'rss', url: 'https://www.platformer.news/rss/', site: 'https://www.platformer.news/', topic: 'Life online', poll_minutes: 10 },
+  { id: 'platformer', name: 'Platformer', kind: 'rss', url: 'https://www.platformer.news/rss/', site: 'https://www.platformer.news/', topic: 'Life online', state: 'watch', tier: 'slow', poll_minutes: 1440 },
   { id: 'mit-tech-review', name: 'MIT Technology Review', kind: 'rss', url: 'https://www.technologyreview.com/feed/', site: 'https://www.technologyreview.com/', topic: 'Life online' },
   { id: 'ai-now', name: 'AI Now Institute', kind: 'rss', url: 'https://ainowinstitute.org/feed/', site: 'https://ainowinstitute.org/', topic: 'AI & society', poll_minutes: 90, title_prefixes: ['Lawfare Daily'] },
   { id: 'deepmind', name: 'Google DeepMind', kind: 'rss', url: 'https://deepmind.com/blog/feed/basic/', site: 'https://deepmind.google/blog/', topic: 'AI research & capability', poll_minutes: 45 },
-  { id: 'huggingface', name: 'Hugging Face', kind: 'rss', url: 'https://huggingface.co/blog/feed.xml', site: 'https://huggingface.co/blog', topic: 'Open AI tools & models', poll_minutes: 45 },
-  { id: 'qbitai', name: '量子位', kind: 'rss', url: 'https://www.qbitai.com/feed', site: 'https://www.qbitai.com/', topic: 'AI research & industry', poll_minutes: 45 },
+  { id: 'huggingface', name: 'Hugging Face', kind: 'rss', url: 'https://huggingface.co/blog/feed.xml', site: 'https://huggingface.co/blog', topic: 'Open AI tools & models', state: 'watch', tier: 'slow', poll_minutes: 1440 },
+  { id: 'qbitai', name: '量子位', kind: 'rss', url: 'https://www.qbitai.com/feed', site: 'https://www.qbitai.com/', topic: 'AI research & industry', state: 'watch', tier: 'slow', poll_minutes: 1440 },
   { id: '404', name: '404 Media', kind: 'rss', url: 'https://www.404media.co/rss/', site: 'https://www.404media.co/', topic: 'Life online', poll_minutes: 10 },
   { id: 'techdirt', name: 'Techdirt', kind: 'rss', url: 'https://www.techdirt.com/feed/', site: 'https://www.techdirt.com/', topic: 'Life online', poll_minutes: 10 },
   // OpenAI's feed can omit its publisher-selected social image and summary.
@@ -169,7 +187,7 @@ export const sources = [
   { id: 'tmtpost', name: '钛媒体', kind: 'rss', url: 'https://www.tmtpost.com/feed', site: 'https://www.tmtpost.com/', topic: 'AI industry, hardware & public impact', language: 'zh', lane: 'ai', poll_minutes: 480 },
   { id: 'solidot', name: '奇客 Solidot', kind: 'rss', url: 'https://www.solidot.org/index.rss', site: 'https://www.solidot.org/', topic: 'AI research, open source & infrastructure', language: 'zh', lane: 'ai', poll_minutes: 480 },
   { id: 'ithome', name: 'IT之家', kind: 'rss', url: 'https://www.ithome.com/rss/', site: 'https://www.ithome.com/', topic: 'AI products, models & industry', language: 'zh', lane: 'ai', poll_minutes: 480 },
-  { id: 'aigc-weekly', name: 'AIGC Weekly', kind: 'rss', url: 'https://quaily.com/op7418/feed/atom', site: 'https://quaily.com/op7418', topic: 'Generative AI products & Chinese industry', language: 'zh', lane: 'ai', essays: true, poll_minutes: 480 },
+  { id: 'aigc-weekly', name: 'AIGC Weekly', kind: 'rss', url: 'https://quaily.com/op7418/feed/atom', site: 'https://quaily.com/op7418', topic: 'Generative AI products & Chinese industry', language: 'zh', lane: 'ai', essays: true, state: 'watch', tier: 'slow', poll_minutes: 1440 },
   { id: 'chinaz-ai', name: '站长之家', kind: 'rss', url: 'https://app.chinaz.com/?app=rss', site: 'https://www.chinaz.com/', topic: 'AI products, models & internet change', language: 'zh', lane: 'ai', poll_minutes: 480 },
 
   { id: 'infoq-recommend', name: 'InfoQ 推荐', kind: 'rss', url: 'https://plink.anyfeeder.com/infoq/recommend', site: 'https://www.infoq.cn/', topic: 'Enterprise AI & technical practice', language: 'zh', lane: 'ai', state: 'candidate', tier: 'candidate', poll_minutes: 1440 },

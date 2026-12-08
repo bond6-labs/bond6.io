@@ -2,8 +2,8 @@
 const domains=[
   ['music',/\b(?:album|musicians?|songwriters?|songs?|jazz|guitar|concert|band|music)\b|音乐|专辑|乐队|歌曲|唱片/i],
   ['writing',/\b(?:poetry|poems?|novels?|literature|books?|writers?|philosopher|philosophy)\b|文学|诗歌|诗人|小说|作家|书评|哲学/i],
-  ['art',/\b(?:painting|sculpture|photography|photographer|museum|exhibition|architecture|illustration|designer|theatre|theater|comedy|documentary|cinema|film)\b|绘画|雕塑|摄影|博物馆|展览|建筑|设计师|戏剧|纪录片|电影/i],
-  ['practice',/\b(?:pottery|ceramics|woodworking|craftsmanship)\b|陶艺|木工|手工/i]
+  ['art',/\b(?:artists?|painter|paints?|painting|sculpture|photography|photographer|museum|exhibition|architecture|illustration|designer|theatre|theater|comedy|documentary|cinema|film)\b|艺术家|画家|绘画|雕塑|摄影|博物馆|展览|建筑|设计师|戏剧|纪录片|电影/i],
+  ['practice',/\b(?:pottery|ceramics|woodworking|craftsmanship|mutual aid|neighbou?rs?|caregiving|climb(?:ing)?|mountaineering|gardening)\b|陶艺|木工|手工|互助|照顾|照料|邻里|攀岩|登山|园艺/i]
 ];
 export function editorialSubject(title,excerpt,prior){
   for(const [subject,pattern] of domains)if(pattern.test(title))return subject;

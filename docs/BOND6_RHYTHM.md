@@ -21,6 +21,13 @@ The public Flow may include a broader set of relevant reporting. Daily picks and
 
 Human Pulse looks for culture and lived human energy: creative practice, first-person thought, care, mutual support, community, embodied life, nature, sport, farming, and the making of art, music, writing, craft, or ideas.
 
+The Digital Life subject is excluded from Human Pulse in both languages. A
+story with an unclassified/digital subject is not admitted merely because its
+text mentions family, support, creativity or a human experience; a clearly
+identified cultural or personal subject can still qualify under its proper
+subject. This strict rule can omit legitimate human stories, so review both
+false positives and omissions rather than weakening it based on volume alone.
+
 Core Human Pulse evidence requires at least one of:
 
 - creative work **and** a making/process signal;
