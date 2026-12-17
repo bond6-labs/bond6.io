@@ -1,0 +1,11 @@
+# D1 and crawler operations
+
+The D1 Free allowance is account-wide and resets at 00:00 UTC. Monitor rows read and written, not just HTTP requests, and investigate alerts before the allowance is exhausted. Compare daily D1 metrics and `npx wrangler d1 insights bond6-transmissions --sort-by=reads --time-period=1d --limit=20 --json` after each release. Insights can be sampled; query totals do not identify individual clients.
+
+Public pages use a five-minute per-location Worker Cache API entry and a 24-hour best-effort last-successful snapshot. Browsers receive a 60-second cache lifetime. Cache entries are not global or guaranteed to survive eviction, and cache misses and scheduled jobs still consume D1 reads. Search and email endpoints do not use this public page cache. Tracking parameters redirect to the clean URL before rendering.
+
+For unusual traffic, inspect Security Analytics and Requests by path, status, time, client and verified-bot status. Names in user-agent headers are claims, not identity. Requests to probing paths are not necessarily the requests responsible for D1 usage. Avoid IP blocks based on volume alone; shared IPs, rotating crawlers, search engines and link-preview services can all appear in traffic reports.
+
+Cloudflare Free currently offers one rate-limiting rule and five WAF custom rules. If evidence shows excessive traffic to a specific expensive path, use a narrowly scoped, temporary per-IP rate limit excluding verified bots where supported, and check false positives and actual D1 consumption before widening it. Consider a targeted rule for an unwanted named crawler only after reviewing its identity and impact on discovery and previews. Do not enable blanket bot challenges without checking effects on readers, RSS clients, subscription confirmation links and search indexing. Free-plan rate-limit matching and thresholds are limited; check the current Cloudflare documentation and existing rules before changes.
+
+If D1 exhaustion recurs, the fallback is best effort, not a guarantee: a cache location with no saved snapshot cannot serve one, and a 24-hour snapshot can itself expire or be evicted. Do not claim the system will remain within free limits under arbitrary traffic. Measure the reduction in actual production rows read before deciding whether further query redesign or paid capacity is needed.

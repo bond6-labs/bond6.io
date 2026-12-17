@@ -58,6 +58,22 @@ test('a last successful edge snapshot keeps a reading page available during a da
     if(priorCaches===undefined)delete globalThis.caches;else globalThis.caches=priorCaches;
   }
 });
+test('edge caching preserves browser freshness and tracking parameters cannot fragment pages',async()=>{
+  const stored=new Map(),priorCaches=globalThis.caches,tasks=[];
+  globalThis.caches={default:{async match(request){return stored.get(request.url)?.clone();},async put(request,response){stored.set(request.url,response.clone());}}};
+  try{
+    const db=database(),context={waitUntil(task){tasks.push(task);}};
+    const request=new Request('https://bond6.io/?topic=writing');
+    const first=await worker.fetch(request,{DB:db,BUILD_VERSION:'cache-test'},context);await Promise.all(tasks);
+    assert.equal(first.headers.get('cache-control'),'public, max-age=60');
+    assert.equal([...stored.values()].find(r=>r.headers.get('cache-control')==='public, max-age=300')?.status,200);
+    assert.ok([...stored.values()].some(r=>r.headers.get('cache-control')==='public, max-age=86400'));
+    const cached=await worker.fetch(request,{DB:{prepare(){throw Error('cache missed');}},BUILD_VERSION:'cache-test'});
+    assert.equal(cached.status,200);assert.equal(cached.headers.get('cache-control'),'public, max-age=60');
+    const tracked=await worker.fetch(new Request('https://bond6.io/?topic=writing&utm_source=example&fbclid=abc'),{DB:db});
+    assert.equal(tracked.status,302);assert.equal(tracked.headers.get('location'),'https://bond6.io/?topic=writing');
+  }finally{if(priorCaches===undefined)delete globalThis.caches;else globalThis.caches=priorCaches;}
+});
 test('Sources uses the latest check state and keeps its catalog bilingual',async()=>{
   const db=database();
   db.sql.prepare('INSERT INTO source_state VALUES(?,?,?,?,?,?,?)').run('bandcamp',null,null,now,now,0,now);

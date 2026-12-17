@@ -95,6 +95,13 @@ export default {
     });
     if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
     if(url.search.length>MAX_QUERY_LENGTH)return new Response('Query too long',{status:400});
+    // Tracking parameters do not change page content. Redirect before rendering
+    // so arbitrary campaign values cannot create unlimited expensive cache keys.
+    if(!url.pathname.startsWith('/email/')) {
+      const clean=new URL(url);let changed=false;
+      for(const key of [...clean.searchParams.keys()])if(/^utm_|^(fbclid|gclid|mc_cid|mc_eid)$/i.test(key)){clean.searchParams.delete(key);changed=true;}
+      if(changed)return Response.redirect(clean,302);
+    }
     if(url.pathname==='/healthz'){
       let response;
       try {await env.DB.prepare('SELECT 1 AS ok').first();response=Response.json({ok:true,release:v.release},{headers:{'Cache-Control':CACHE_CONTROL.none,'CDN-Cache-Control':CACHE_CONTROL.none}});}
@@ -109,7 +116,7 @@ export default {
     const cacheKey=cacheable?new Request(cacheUrl,{method:'GET'}):null;
     const snapshotUrl=new URL(url);snapshotUrl.searchParams.set('__bond6_snapshot','1');
     const snapshotKey=cacheable?new Request(snapshotUrl,{method:'GET'}):null;
-    if(cacheKey){const cached=await cache.match(cacheKey);if(cached)return cached;}
+    if(cacheKey){const cached=await cache.match(cacheKey);if(cached){const headers=new Headers(cached.headers);headers.set('Cache-Control',CACHE_CONTROL.public);headers.set('CDN-Cache-Control',CACHE_CONTROL.public);return new Response(cached.body,{status:cached.status,statusText:cached.statusText,headers});}}
     let response,staleSnapshot=false;
     try {response=await route(request,env,v);}catch(error){
       console.error('Page query failed',{message:error.message,stack:error.stack,path:v.path,timestamp:Date.now()});
@@ -122,9 +129,13 @@ export default {
     const responseHeaders=new Headers(response.headers);responseHeaders.set('X-Bond6-Release',v.release);
     response=new Response(response.body,{status:response.status,statusText:response.statusText,headers:responseHeaders});
     if(cacheKey&&response.ok&&!staleSnapshot){
-      const snapshotHeaders=new Headers(response.headers);snapshotHeaders.set('Cache-Control','public, max-age=3600');snapshotHeaders.set('CDN-Cache-Control','public, max-age=3600');
+      const snapshotHeaders=new Headers(response.headers);snapshotHeaders.set('Cache-Control','public, max-age=86400');snapshotHeaders.set('CDN-Cache-Control','public, max-age=86400');
       const snapshot=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers:snapshotHeaders});
-      ctx?.waitUntil?.(Promise.all([cache.put(cacheKey,response.clone()),cache.put(snapshotKey,snapshot)]));
+      // Keep browser freshness at 60 seconds, but share public pages at each
+      // edge for five minutes to reduce repeated D1 work during crawler bursts.
+      const edgeHeaders=new Headers(response.headers);edgeHeaders.set('Cache-Control','public, max-age=300');edgeHeaders.set('CDN-Cache-Control','public, max-age=300');
+      const edgeResponse=new Response(response.clone().body,{status:response.status,statusText:response.statusText,headers:edgeHeaders});
+      ctx?.waitUntil?.(Promise.all([cache.put(cacheKey,edgeResponse),cache.put(snapshotKey,snapshot)]));
     }
     return request.method==='HEAD'?new Response(null,{status:response.status,headers:response.headers}):response;
   },
